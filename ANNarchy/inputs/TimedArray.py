@@ -173,6 +173,9 @@ class TimedArray(SpecificPopulation):
 
     @schedule.setter
     def schedule(self, value):
+        if isinstance(value, list) and value[0] != 0:
+            Messages.error("TimedArray: first entry in the schedule list must be 0.")
+
         if self.initialized:
             val_int = convert_ms_to_steps(np.atleast_1d(value), self.net_id)
             self.cyInstance.set_schedule(val_int)

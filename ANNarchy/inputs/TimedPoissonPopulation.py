@@ -115,7 +115,10 @@ class TimedPoissonPopulation(SpecificPopulation):
                 "TimedPoissonPopulation: the rates argument must be a list of lists."
             )
 
-        schedule = list(schedule)
+        if isinstance(schedule, (int, float)):
+            schedule = [ i * schedule for i in range(len(rates))]
+        else:
+            schedule = list(schedule)
 
         nb_schedules = len(rates)
         if nb_schedules != len(schedule):
@@ -195,6 +198,9 @@ class TimedPoissonPopulation(SpecificPopulation):
 
     @schedule.setter
     def schedule(self, value):
+        if isinstance(value, list) and value[0] != 0:
+            Messages.error("TimedArray: first entry in the schedule list must be 0.")
+
         if self.initialized:
             self.cyInstance.set_schedule(convert_ms_to_steps(value, self.net_id))
         else:

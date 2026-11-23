@@ -259,7 +259,8 @@ class PoissonPopulation(SpecificPopulation):
         super().reset(attributes=attributes)
 
         # rates is not part of the attribute list, need to set it by hand
-        self.update(rates=self.rates_init)
+        if isinstance(self.rates_init, (float, int, numpy.ndarray)):
+            self.update(rates=self.rates_init)
 
     #
     # Internal API

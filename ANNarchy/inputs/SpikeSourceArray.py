@@ -93,11 +93,16 @@ class SpikeSourceArray(SpecificPopulation):
         if geometry is None and spike_times is None:
             Messages.error("SpikeSourcArray: either `geometry` or `spike_times` must be set.")
 
-        if geometry is not None and not isinstance(geometry, int):
-            Messages.error("SpikeSourceArray: the population is expected to be 1-dimensional.")
-
         if spike_times is not None and not isinstance(spike_times, list):
             Messages.error("In a SpikeSourceArray, spike_times must be a Python list.")
+
+        if geometry is not None:
+            if not isinstance(geometry, int):
+                Messages.error("SpikeSourceArray: the population is expected to be 1-dimensional.")
+
+            if spike_times is not None:
+                if len(spike_times) != geometry:
+                    Messages.error("SpikeSourceArray: the length of spike_times must match the geometry.")
 
         # extract geometry from the provided list following a simple rule:
         # - [[float]]: several neurons
