@@ -138,6 +138,7 @@ class SpikeSourceArray(SpecificPopulation):
 
     @property
     def period(self):
+        """ Repetition interval (in ms) for the events stored in `spike_times`. """
         if self.initialized:
             return convert_steps_to_ms(self.cyInstance.period, self.net_id)
         else:
@@ -149,6 +150,7 @@ class SpikeSourceArray(SpecificPopulation):
 
     @property
     def spike_times(self):
+        """ A list of spike emission times (in ms) for each neuron. """
         if self.initialized:
             return [
                 [convert_steps_to_ms(step, self.net_id) for step in neur]
@@ -168,8 +170,9 @@ class SpikeSourceArray(SpecificPopulation):
     def update(
         self,
         spike_times: list[list[float]]|None=None,
-        period: float|None=None
-       ) -> None:
+        period: float|None=None,
+        reset: bool = True
+    ) -> None:
         """
         Reconfigure `spike_times`, `period` or both after construction of the object. Arguments that are not provided (None) keep their current value.
 
@@ -183,6 +186,7 @@ class SpikeSourceArray(SpecificPopulation):
 
         :param spike_times: a list of times at which a spike should be emitted if the population should have only 1 neuron, a list of lists otherwise. Times are defined in milliseconds, and will be rounded to the closest multiple of the discretization time step dt. The number of neurons must stay the same.
         :param period: time (in ms) after which the spike times are repeated, allowing cycling over the inputs. -1 stops the repetition.
+        :param reset: whether to reset the internal timers before updating. If True the simulation will continue with the first elements provided by rates/schedule. If False, the simulation will continue with values of the provided rates/schedule at the position of the current internal timers. Default: True.
         """
         if spike_times is not None:
             if not isinstance(spike_times[0], list):  # several neurons
@@ -195,8 +199,8 @@ class SpikeSourceArray(SpecificPopulation):
 
             # Update C++ core
             if self.initialized:
-               self.cyInstance.spike_times = self._sort_spikes(spike_times=spike_times)
-               self.cyInstance.recompute_spike_times()
+                self.cyInstance.spike_times = self._sort_spikes(spike_times=spike_times)
+                self.cyInstance.recompute_spike_times(reset)
             else:
                 self.init["spike_times"] = spike_times
 
@@ -219,7 +223,7 @@ class SpikeSourceArray(SpecificPopulation):
         """
         # reset spike_times to last known state
         self.cyInstance.spike_times = self._sort_spikes(spike_times=self.init["spike_times"])
-        self.cyInstance.recompute_spike_times()
+        self.cyInstance.recompute_spike_times(True)
 
         # reset period to last known state
         self.cyInstance.period = convert_ms_to_steps(self.init["period"], net_id=self.net_id)
@@ -309,36 +313,42 @@ class SpikeSourceArray(SpecificPopulation):
     long int period;
 
     // Recompute the spike times
-    void recompute_spike_times(){
+    void recompute_spike_times(bool reset) {
+        if (reset)
+            _t = 0;
+
         std::fill(next_spike.begin(), next_spike.end(), -10000);
         std::fill(idx_next_spike.begin(), idx_next_spike.end(), 0);
-        for(int i=0; i< size; i++){
+
+        for(int i=0; i< size; i++) {
             if(!spike_times[i].empty()){
                 int idx = 0;
                 // Find the first spike time which is not in the past
-                while(spike_times[i][idx] < _t){
+                while(spike_times[i][idx] < _t) {
                     idx++;
                 }
                 // Set the next spike
-                if(idx < spike_times[i].size())
+                if(idx < spike_times[i].size()) {
                     next_spike[i] = spike_times[i][idx];
-                else
+                    idx_next_spike[i] = idx;
+                }else{
                     next_spike[i] = -10000;
+                }
             }
         }
     }
-""" % {"float_prec": ConfigManager().get("precision", self.net_id)}
+"""
 
         self._specific_template["init_additional"] = """
         _t = 0;
         next_spike = std::vector<long int>(size, -10000);
         idx_next_spike = std::vector<int>(size, 0);
-        this->recompute_spike_times();
+        this->recompute_spike_times(true);
 """
 
         self._specific_template["reset_additional"] = """
         _t = 0;
-        this->recompute_spike_times();
+        this->recompute_spike_times(true);
 """
 
         self._specific_template["test_spike_cond"] = ""
@@ -377,12 +387,12 @@ class SpikeSourceArray(SpecificPopulation):
         Code generation for single-thread.
         """
         self._specific_template["update_variables"] = """
-        if(_active){
+        if (_active) {
             spiked.clear();
-            for(int i = 0; i < size; i++){
+            for (int i = 0; i < size; i++) {
                 // Emit spike
-                if( _t == next_spike[i] ){
-                    last_spike[i] = _t;
+                if (_t == next_spike[i] ) {
+                    last_spike[i] = t;
                     idx_next_spike[i]++ ;
                     if(idx_next_spike[i] < spike_times[i].size()){
                         next_spike[i] = spike_times[i][idx_next_spike[i]];
@@ -393,7 +403,7 @@ class SpikeSourceArray(SpecificPopulation):
 
             if ( (period >= 0) && (_t == period-1) ) {
                 _t = -1;
-                recompute_spike_times();
+                recompute_spike_times(false);   // don't reset _t
             }
 
             // advance to next time step
@@ -406,7 +416,7 @@ class SpikeSourceArray(SpecificPopulation):
         Code generation for openMP paradigm.
         """
         self._specific_template["update_variables"] = """
-        if(_active){
+        if (_active) {
             #pragma omp single
             {
                 spiked.clear();
@@ -416,7 +426,7 @@ class SpikeSourceArray(SpecificPopulation):
             for(int i = 0; i < size; i++){
                 // Emit spike
                 if( _t == next_spike[i] ){
-                    last_spike[i] = _t;
+                    last_spike[i] = t;
                     idx_next_spike[i]++ ;
                     if(idx_next_spike[i] < spike_times[i].size()){
                         next_spike[i] = spike_times[i][idx_next_spike[i]];
@@ -431,7 +441,7 @@ class SpikeSourceArray(SpecificPopulation):
             {
                 if ( (period >= 0) && (_t == period-1) ) {
                     _t = -1;
-                    recompute_spike_times();
+                    recompute_spike_times(false);   // don't reset _t
                 }
 
                 // advance to next time step
