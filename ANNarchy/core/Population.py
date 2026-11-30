@@ -1076,7 +1076,7 @@ class Population:
 
         _save_data(filename, self._data())
 
-    def load(self, filename, pickle_encoding=None) -> None:
+    def load(self, filename:str, allow_pickle: bool = True, pickle_encoding: str|None = None) -> None:
         """
         Load the saved state of the population by `Population.save()`.
 
@@ -1094,7 +1094,7 @@ class Population:
         """
         from ANNarchy.core.IO import _load_data
 
-        self._load_pop_data(_load_data(filename, pickle_encoding))
+        self._load_pop_data(_load_data(filename, allow_pickle=allow_pickle, pickle_encoding=pickle_encoding))
 
     def _load_pop_data(self, desc):
         """
