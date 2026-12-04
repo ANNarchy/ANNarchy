@@ -165,33 +165,6 @@ class test_StructuralPlasticityEnvironment(unittest.TestCase):
             self.test_proj2.dendrite(3).w, [2.0, 1.0, 2.0, 2.0]
         )
 
-    def test_create_single_synapse(self):
-        """
-        First, we check if there is only one synapse returned by the *rank*
-        method called on a specific *Dendrite* like defined in the
-        *one_to_one()* function. Additionally, we  check the *weight*
-        of that single synapse.
-
-        Then, we create 3 additional synapses by calling *create_synapse()*
-        call the *rank* method on the *Dendrite* to check, if corresponding
-        synapses are listed.
-
-        Once again, we check the *weights* to see, if the size of the returned
-        array fits and the values match the second argument given to
-        *create_synapse()*.
-        """
-        self.assertEqual(self.test_proj2.dendrite(3).pre_ranks, [3])
-        numpy.testing.assert_allclose(self.test_proj2.dendrite(3).w, [1.0])
-
-        self.test_proj2.dendrite(3).create_synapse(2, 2.0)
-        self.test_proj2.dendrite(3).create_synapse(4, 2.0)
-        self.test_proj2.dendrite(3).create_synapse(6, 2.0)
-
-        self.assertEqual(self.test_proj2.dendrite(3).pre_ranks, [2, 3, 4, 6])
-        numpy.testing.assert_allclose(
-            self.test_proj2.dendrite(3).w, [2.0, 1.0, 2.0, 2.0]
-        )
-
     def test_create_multiple_default_synapses(self):
         """
         First, we check if there is only one synapse returned by the *rank*

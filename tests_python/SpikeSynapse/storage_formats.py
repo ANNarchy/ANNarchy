@@ -23,6 +23,8 @@ single_thread = {
     "test_SpikeTransmissionNonUniformDelay": ["lil"],
     # from test_SpikingDefaultSynapses
     "test_SpikingDefaultSynapses": ["lil", "csr"],
+    # from test_StructuralPlasticityEnvironment
+    "test_StructuralPlasticityEnvironment": ["lil"]
 }
 
 open_mp = {
@@ -39,6 +41,8 @@ open_mp = {
     "test_SpikeTransmissionNonUniformDelay": ["lil"],
     # from test_SpikingDefaultSynapses
     "test_SpikingDefaultSynapses": ["lil", "csr"],
+    # from test_StructuralPlasticityEnvironment
+    "test_StructuralPlasticityEnvironment": ["lil"]
 }
 
 cuda = {

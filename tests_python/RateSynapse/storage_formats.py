@@ -46,6 +46,11 @@ single_thread = {
     "test_Convolution": ["lil", "auto"],
     "test_Pooling": ["lil", "auto"],
     "test_CurrentInjection": ["lil", "auto"],
+    # from test_StructuralPlasticityEnvironment
+    "test_StructuralPlasticityEnvironment": ["lil"],
+    # from test_StructuralPlasticityModel
+    "test_StructuralPlasticityModel": ["lil"],
+    "test_StructuralPlasticityModelDelay": ["lil"]
 }
 
 open_mp = {
@@ -85,6 +90,11 @@ open_mp = {
     "test_Convolution": ["lil", "auto"],
     "test_Pooling": ["lil", "auto"],
     "test_CurrentInjection": ["lil", "auto"],
+    # from test_StructuralPlasticityEnvironment
+    "test_StructuralPlasticityEnvironment": ["lil"],
+    # from test_StructuralPlasticityModel
+    "test_StructuralPlasticityModel": ["lil"],
+    "test_StructuralPlasticityModelDelay": ["lil"]
 }
 
 cuda = {
