@@ -432,13 +432,14 @@ def save(
     _save_data(filename, data)
 
 
-def _load_data(filename, pickle_encoding):
+def _load_data(filename: str, allow_pickle: bool = True, pickle_encoding: str|None = None):
     """
     Internally loads data contained in a given file.
 
     Returns a dictionary with the connectivity and synaptic variables if the file ``filename`` is available otherwise None is returned.
 
     :param filename: path to the file.
+    :param allow_pickle: allow to load compressed arrays using the pickle module.
     :param pickle_encoding: if set to None the default is used, e.g. Python2 files ("latin1") or Python3 files ("ASCII")
     """
     (_, fname) = os.path.split(filename)
@@ -451,7 +452,7 @@ def _load_data(filename, pickle_encoding):
     elif extension == ".gz":
         try:
             import gzip
-        except:
+        except ModuleNotFoundError:
             Messages.error("gzip is not installed.")
             return None
         try:
@@ -469,9 +470,9 @@ def _load_data(filename, pickle_encoding):
     elif extension == ".npz":
         try:
             if pickle_encoding is None:
-                data = np.load(filename, allow_pickle=True)
+                data = np.load(filename, allow_pickle=allow_pickle)
             else:
-                data = np.load(filename, allow_pickle=True, encoding=pickle_encoding)
+                data = np.load(filename, allow_pickle=allow_pickle, encoding=pickle_encoding)
             desc = {}
             for attribute in data.files:
                 # We need to distinguish two cases: 1) full network save
@@ -505,14 +506,19 @@ def _load_data(filename, pickle_encoding):
             return None
 
 
-def _load_connectivity_data(filename, pickle_encoding):
+def _load_connectivity_data(
+    filename: str,
+    allow_pickle: bool = True,
+    pickle_encoding: str | None = None
+    ):
     """
     Internally loads data contained in a given file.
 
     Returns a dictionary with the connectivity and synaptic variables if the file ``filename`` is available otherwise None is returned.
 
     :param filename: path to the file.
-    :param pickle_encoding: Pickle encoding.
+    :param allow_pickle: allow to load compressed arrays using the pickle module.
+    :param pickle_encoding: if set to None the default is used, e.g. Python2 files ("latin1") or Python3 files ("ASCII")
     """
     (_, fname) = os.path.split(filename)
     extension = os.path.splitext(fname)[1]
@@ -524,7 +530,7 @@ def _load_connectivity_data(filename, pickle_encoding):
     elif extension == ".gz":
         try:
             import gzip
-        except:
+        except ModuleNotFoundError:
             Messages.error("gzip is not installed.")
             return None
         try:
@@ -542,9 +548,9 @@ def _load_connectivity_data(filename, pickle_encoding):
     elif extension == ".npz":
         try:
             if pickle_encoding is None:
-                data = np.load(filename, allow_pickle=True)
+                data = np.load(filename, allow_pickle=allow_pickle)
             else:
-                data = np.load(filename, allow_pickle=True, encoding=pickle_encoding)
+                data = np.load(filename, allow_pickle=allow_pickle, encoding=pickle_encoding)
             desc = {}
             for attribute in data.files:
                 # We need to distinguish two cases: 1) full network save
@@ -577,7 +583,8 @@ def load(
     filename: str,
     populations: bool = True,
     projections: bool = True,
-    pickle_encoding: str = None,
+    allow_pickle: bool = True,
+    pickle_encoding: str|None = None,
     net_id=0,
 ):
     """
@@ -597,7 +604,7 @@ def load(
     :param pickle_encoding: optional parameter provided to the pickle.load() method. If set to None the default is used.
     """
 
-    desc = _load_data(filename, pickle_encoding)
+    desc = _load_data(filename, allow_pickle=allow_pickle, pickle_encoding=pickle_encoding)
     if desc is None:
         return
 

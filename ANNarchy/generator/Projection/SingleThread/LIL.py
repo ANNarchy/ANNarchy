@@ -1096,20 +1096,20 @@ structural_plasticity = {
         "spiking_addcode": """
         // Add the corresponding pair in inv_pre_rank
         int idx_post = 0;
-        for(int i=0; i<post_rank.size(); i++){
-            if(post_rank[i] == post){
+        for (int i=0; i<post_rank.size(); i++) {
+            if (post_rank[i] == pos) {
                 idx_post = i;
                 _dirty_connectivity = true;
                 break;
             }
         }
-        inv_pre_rank[pre].push_back(std::pair<int, int>(idx_post, idx));
+        inv_pre_rank[pre_rk].push_back(std::pair<int, int>(idx_post, pre_rk));
 """,
         "spiking_removecode": """
         // Remove the corresponding pair in inv_pre_rank
-        int pre = pre_rank[post][idx];
-        for(int i=0; i<inv_pre_rank[pre].size(); i++){
-            if(inv_pre_rank[pre][i].second == idx){
+        int pre = pre_rank[post_idx][pos];
+        for (int i=0; i<inv_pre_rank[pre].size(); i++) {
+            if (inv_pre_rank[pre][i].second == pos) {
                 inv_pre_rank[pre].erase(inv_pre_rank[pre].begin() + i);
                 _dirty_connectivity = true;
                 break;

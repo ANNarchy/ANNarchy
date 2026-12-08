@@ -3,7 +3,8 @@ requires = [
     "setuptools>=77.0.3",
     "wheel",
     "Cython>=3.0",
-    "nanobind<=2.7.0"
+    "nanobind<=2.7.0",
+    "numpy>=1.21",
 ]
 build-backend = "setuptools.build_meta"
 
@@ -34,6 +35,7 @@ classifiers = [
   "Programming Language :: Python :: Implementation :: CPython",
 ]
 dependencies = [
+    "nanobind<=2.7.0",
     "numpy>=1.21",
     "sympy>1.11",
     "scipy>1.9",

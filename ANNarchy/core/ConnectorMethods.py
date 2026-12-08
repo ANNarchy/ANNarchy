@@ -799,6 +799,7 @@ def _load_from_sparse(self, pre, post, weights, delays):
 def connect_from_file(
     self,
     filename: str,
+    allow_pickle: bool = True,
     pickle_encoding: str = None,
     storage_format: str = None,
     storage_order: str = None,
@@ -819,7 +820,7 @@ def connect_from_file(
     from ANNarchy.core.IO import _load_connectivity_data
 
     try:
-        data = _load_connectivity_data(filename, pickle_encoding)
+        data = _load_connectivity_data(filename, allow_pickle=allow_pickle, pickle_encoding=pickle_encoding)
     except Exception as e:
         print(e)
         Messages.error(

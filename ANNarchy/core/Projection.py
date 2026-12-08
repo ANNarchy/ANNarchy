@@ -1846,7 +1846,7 @@ class Projection:
 
         _save_data(filename, self._data())
 
-    def load(self, filename: str, pickle_encoding: str = None) -> None:
+    def load(self, filename: str, allow_pickle: bool = True, pickle_encoding: str|None = None) -> None:
         """
         Loads the saved state of the projection by `Projection.save()`.
 
@@ -1861,11 +1861,12 @@ class Projection:
         ```
 
         :param filename: the file name with relative or absolute path.
+        :param allow_pickle: allow to load compressed arrays using the pickle module.
         :param pickle_encoding: What encoding to use when reading Python 2 strings. Only useful when loading Python 2 generated pickled files in Python 3, which includes npy/npz files containing object arrays. Values other than `latin1`, `ASCII`, and `bytes` are not allowed, as they can corrupt numerical data.
         """
         from ANNarchy.core.IO import _load_connectivity_data
 
-        self._load_proj_data(_load_connectivity_data(filename, pickle_encoding))
+        self._load_proj_data(_load_connectivity_data(filename, allow_pickle=allow_pickle, pickle_encoding=pickle_encoding))
 
     def _load_proj_data(self, desc):
         """

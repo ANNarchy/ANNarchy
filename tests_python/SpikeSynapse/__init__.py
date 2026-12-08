@@ -17,6 +17,10 @@ from .test_SpikingContinuousUpdate import (
 if _check_paradigm("openmp"):
     from .test_SpikingTransmission import test_SpikeTransmissionNonUniformDelay
 
+    from .test_StructuralPlasticityEnvironment import (
+        test_StructuralPlasticityEnvironment,
+    )
+
 # Contains mapping which formats are allowed for which operation
 from .storage_formats import single_thread, open_mp, cuda
 
